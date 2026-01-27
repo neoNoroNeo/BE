@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api\V1;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Helpers\FileUploadHelper;
 
 class ProductResource extends JsonResource
 {
@@ -12,6 +13,7 @@ class ProductResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'image' => $this->image,
+            'image_url' => FileUploadHelper::getUrl($this->image),
             'description' => $this->description,
             'price' => (string) $this->price,
             'stock' => $this->stock,

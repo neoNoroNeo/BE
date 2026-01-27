@@ -96,7 +96,10 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Token refreshed',
-            'data' => ['token' => $new],
+            'data' => [
+                'user' => new UserResource($user),
+                'token' => $new,
+            ],
         ]);
     }
 }

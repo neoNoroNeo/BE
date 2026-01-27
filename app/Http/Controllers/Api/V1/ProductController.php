@@ -9,6 +9,7 @@ use App\Http\Requests\Api\V1\Product\StoreProductRequest;
 use App\Http\Requests\Api\V1\Product\UpdateProductRequest;
 use App\Http\Resources\Api\V1\ProductResource;
 use App\Http\Resources\Api\V1\ProductCollection;
+use App\Helpers\FileUploadHelper;
 
 class ProductController extends Controller
 {
@@ -70,6 +71,11 @@ class ProductController extends Controller
         $data = $request->validated();
         $data['user_id'] = $request->user()->id;
 
+        // Check if request has image file
+        if ($request->hasFile('image')) {
+            $data['image'] = FileUploadHelper::upload($request->file('image'), 'products', 'product');
+        }
+
         $product = Product::create($data);
 
         return response()->json([
@@ -94,7 +100,20 @@ class ProductController extends Controller
 
         $this->authorize('update', $product);
 
-        $product->update($request->validated());
+        $data = $request->validated();
+
+        // Check if request has new image file
+        if ($request->hasFile('image')) {
+            // Use FileUploadHelper::update() to delete old image and upload new one
+            $data['image'] = FileUploadHelper::update(
+                $request->file('image'),
+                $product->image,
+                'products',
+                'product'
+            );
+        }
+
+        $product->update($data);
 
         return response()->json([
             'success' => true,
@@ -107,6 +126,11 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
 
         $this->authorize('delete', $product);
+
+        // Delete image file before deleting product
+        if ($product->image) {
+            FileUploadHelper::delete($product->image);
+        }
 
         $product->delete();
 
